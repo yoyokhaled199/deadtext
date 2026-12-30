@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeadText — Late-Night Horror Text Stories</title>
+  <meta name="description" content="Official hub for @DeadText on YouTube. Late-night horror told one unread message at a time." />
+  <style>
+    :root {
+      --bg: #05070d;
+      --bg-card: #0b101d;
+      --bg-elev: #11182b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.28);
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at 18% 0%, rgba(239, 68, 68, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(56, 189, 248, 0.10), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .scanlines {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.015) 0px,
+        rgba(255,255,255,0.015) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      z-index: 50;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(11, 16, 29, 0.78);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.95rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 8px 26px var(--red-glow);
+    }
+    .btn-primary:hover { transform: translateY(-1px); background: #dc2626; }
+    .btn-ghost {
+      background: var(--bg-elev);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: rgba(241, 245, 249, 0.35); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 42px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; padding-top: 40px; }
+      .nav-links a.hide-sm { display: none; }
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    h1 span {
+      color: var(--red);
+      text-shadow: 0 0 28px var(--red-glow);
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 540px;
+      margin-bottom: 26px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Signal Panel */
+    .signal-card {
+      background: linear-gradient(160deg, rgba(17, 24, 43, 0.95), rgba(7, 10, 19, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .signal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .signal-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+    }
+    .wave-svg {
+      width: 100%;
+      height: 76px;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat b {
+      display: block;
+      font-size: 1.35rem;
+      font-family: var(--mono);
+      color: var(--text);
+    }
+    .stat span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section {
+      margin-top: 56px;
+    }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    h2 {
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    .sec-sub {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+
+    /* Pillars */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .pillar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .pillar-tag {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--blue);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .pillar h3 {
+      font-size: 1.02rem;
+      margin-bottom: 6px;
+    }
+    .pillar p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Filter */
+    .filters {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .filters button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filters button.active {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Episodes */
+    .episodes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .ep {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .ep:hover { border-color: rgba(239, 68, 68, 0.5); transform: translateY(-2px); }
+    .ep-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .pill.live { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .pill.sched { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+    .ep h3 { font-size: 1rem; line-height: 1.35; }
+    .ep-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .ep-foot a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .ep-foot a:hover { color: var(--red); }
+
+    /* Goals */
+    .roadmap {
+      display: grid;
+      gap: 12px;
+    }
+    .goal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .goal h3 { font-size: 0.98rem; margin-bottom: 4px; }
+    .goal p { color: var(--muted); font-size: 0.88rem; }
+    .bar-track {
+      grid-column: 1 / -1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--red), var(--blue));
+    }
+    .goal-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { color: var(--red); }
+
+    /* CSS-only episode filters */
+    .episode-section { position: relative; }
+    .filter-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+    .filter-label {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 13px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: background 0.15s, color 0.15s;
+    }
+    .filter-label:hover { color: var(--text); background: var(--bg-elev); }
+    #filter-all:checked ~ .sec-head label[for="filter-all"],
+    #filter-short:checked ~ .sec-head label[for="filter-short"],
+    #filter-full:checked ~ .sec-head label[for="filter-full"] {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--red-glow);
+    }
+    #filter-all:focus-visible ~ .sec-head label[for="filter-all"],
+    #filter-short:focus-visible ~ .sec-head label[for="filter-short"],
+    #filter-full:focus-visible ~ .sec-head label[for="filter-full"] {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    #filter-short:checked ~ .episodes .ep[data-type="full"],
+    #filter-full:checked ~ .episodes .ep[data-type="short"] { display: none; }
+
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+    section, header { scroll-margin-top: 100px; }
+    button.btn { font-family: inherit; line-height: 1.6; justify-content: center; }
+    .btn { touch-action: manipulation; }
+    .btn.copied { border-color: var(--green); color: #86efac; }
+    .ep-foot { gap: 10px; }
+    .ep-foot a {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--bg-elev);
+      border: 1px solid rgba(56,189,248,0.28);
+      white-space: nowrap;
+    }
+    .ep-foot a:hover { border-color: var(--red); }
+
+    .js-only { display: inline-flex; }
+    .interactive-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+    }
+    .interactive-card {
+      background: linear-gradient(150deg, #11182b, #0b101d);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
+    }
+    .prompt {
+      width: 100%;
+      flex: 1;
+      border: 1px solid rgba(239,68,68,0.25);
+      background: rgba(5,7,13,0.6);
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 1.06rem;
+      min-height: 112px;
+      align-content: center;
+    }
+    .prompt.flash { animation: receive 0.35s ease; }
+    @keyframes receive {
+      from { opacity: 0.3; transform: translateY(5px); }
+      to { opacity: 1; transform: none; }
+    }
+    .share-text { color: var(--muted); flex: 1; }
+    .channel-link {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+    }
+    .status-text { color: var(--muted); font-size: 0.82rem; min-height: 1.3em; }
+    details summary { cursor: pointer; color: var(--blue); }
+    details ul { margin: 12px 0 0 20px; color: var(--muted); }
+    details li + li { margin-top: 8px; }
+
+    @media (max-width: 780px) {
+      .interactive-grid { grid-template-columns: 1fr; }
+      .hero > *, .interactive-grid > * { min-width: 0; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 14px 12px 56px; }
+      nav { top: 8px; padding: 10px 12px; gap: 8px; }
+      .brand { font-size: 0.8rem; gap: 6px; }
+      .nav-links { gap: 8px; }
+      .nav-links .btn { font-size: 0.78rem; padding: 8px 10px; }
+      section, header { scroll-margin-top: 80px; }
+      .filters { display: flex; width: 100%; }
+      .filter-label { flex: 1; text-align: center; padding: 10px 5px; }
+      .episodes { grid-template-columns: 1fr; }
+      .pillars { grid-template-columns: 1fr; }
+      .goal { grid-template-columns: 1fr; }
+      .goal-tag { justify-self: start; }
+      .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+      .interactive-card { padding: 18px; }
+      .stat { padding: 9px; }
+      h1, h2, h3 { overflow-wrap: break-word; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    </style>
+  <noscript><style>.js-only { display: none !important; }</style></noscript>
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top"><span class="pulse-dot"></span>DEADTEXT</a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#about">About</a>
+        <a class="hide-sm" href="#episodes">Episodes</a>
+        <a class="hide-sm" href="#goals">Goals</a>
+        <a class="btn btn-primary" href="https://www.youtube.com/@DeadText" target="_blank" rel="noopener noreferrer">Subscribe on YouTube</a>
+      </div>
+    </nav>
+
+    <header class="hero" id="top">
+      <div>
+        <div class="eyebrow">● Late-Night Horror Signal · @DeadText</div>
+        <h1>Horror told one <span>unread text</span> at a time.</h1>
+        <p class="lead">
+          DeadText is an original YouTube horror channel turning ordinary 2 AM text threads into full-blown nightmares—complete with perspective switches, eerie late-night photos, and original dark ambient soundtracks.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://www.youtube.com/@DeadText" target="_blank" rel="noopener noreferrer">Watch @DeadText</a>
+          <a class="btn btn-ghost" href="#episodes">Browse Episodes</a>
+          <button type="button" class="btn btn-ghost js-only" data-copy>Copy Channel Link</button>
+        </div>
+      </div>
+
+      <aside class="signal-card" aria-label="Channel signal stats">
+        <div class="signal-top">
+          <span>SIGNAL // 02:00 AM</span>
+          <span class="signal-badge">ACTIVE SLATE</span>
+        </div>
+        <svg class="wave-svg" viewBox="0 0 360 76" fill="none">
+          <line x1="0" y1="38" x2="360" y2="38" stroke="rgba(148,163,184,0.2)" />
+          <path d="M0 38 H72 L86 12 L98 64 L112 22 L124 52 L136 38 H222 L234 16 L246 60 L260 28 L272 38 H360"
+                stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="stat-grid">
+          <div class="stat"><b>6</b><span>Launch Episodes</span></div>
+          <div class="stat"><b>4 + 2</b><span>Shorts &amp; 5-Min Stories</span></div>
+          <div class="stat"><b>100%</b><span>Original Voices &amp; Audio</span></div>
+          <div class="stat"><b>100K</b><span>2027 Sub Target</span></div>
+        </div>
+      </aside>
+    </header>
+
+    <section id="about">
+      <div class="sec-head">
+        <div>
+          <h2>What DeadText Is About</h2>
+          <p class="sec-sub">Every story starts like a normal message. None of them end that way.</p>
+        </div>
+      </div>
+      <div class="pillars">
+        <article class="pillar">
+          <div class="pillar-tag">01 // Two-Chat Twists</div>
+          <h3>Real-Time Perspective Switches</h3>
+          <p>Threads jump seamlessly between friends, security desks, and strangers—revealing the twist at the exact second the character sees it.</p>
+        </article>
+        <article class="pillar">
+          <div class="pillar-tag">02 // Visual Dread</div>
+          <h3>Late-Night Photos Inside the Thread</h3>
+          <p>Full-length episodes embed eerie smartphone-style photos right inside the conversation, turning empty hallways and mirrors into pure suspense.</p>
+        </article>
+        <article class="pillar">
+          <div class="pillar-tag">03 // Headphone Audio</div>
+          <h3>Custom Horror Sound Design</h3>
+          <p>Every episode pairs character voice acting and crisp notification SFX with custom-built, zero-copyright dark ambient horror scores.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="episodes" class="episode-section">
+      <input class="filter-input" type="radio" name="episode-filter" id="filter-all" value="all" checked />
+      <input class="filter-input" type="radio" name="episode-filter" id="filter-short" value="short" />
+      <input class="filter-input" type="radio" name="episode-filter" id="filter-full" value="full" />
+      <div class="sec-head">
+        <div>
+          <h2>Episode Lineup</h2>
+          <p class="sec-sub">Fast vertical Shorts and deep full-length horror stories.</p>
+        </div>
+        <div class="filters" role="radiogroup" aria-label="Filter episodes">
+          <label class="filter-label" for="filter-all">All (6)</label>
+          <label class="filter-label" for="filter-short">Shorts (4)</label>
+          <label class="filter-label" for="filter-full">Full Videos (2)</label>
+        </div>
+      </div>
+      <div class="episodes" id="episode-grid">
+          <article class="ep" data-type="short">
+            <div>
+              <div class="ep-meta">
+                <span>SHORT · 0:47</span>
+                <span class="pill live">LIVE</span>
+              </div>
+              <h3>My Ring Camera Caught ME Leaving My House...</h3>
+            </div>
+            <div class="ep-foot">
+              <span>Dec 29, 2026</span>
+              <a href="https://youtube.com/shorts/IPqdS7KAT60" target="_blank" rel="noopener noreferrer" aria-label="Watch: My Ring Camera Caught ME Leaving My House...">Watch →</a>
+            </div>
+          </article>
+          <article class="ep" data-type="short">
+            <div>
+              <div class="ep-meta">
+                <span>SHORT · 1:04</span>
+                <span class="pill sched">SCHEDULED</span>
+              </div>
+              <h3>My Airbnb Host Texted Me From Behind the Bathroom Mirror...</h3>
+            </div>
+            <div class="ep-foot">
+              <span>Dec 30 · 3:00 PM</span>
+              <a href="https://youtube.com/shorts/eV5WzBRMZyE" target="_blank" rel="noopener noreferrer" aria-label="Watch: My Airbnb Host Texted Me From Behind the Bathroom Mirror...">Watch →</a>
+            </div>
+          </article>
+          <article class="ep" data-type="full">
+            <div>
+              <div class="ep-meta">
+                <span>FULL VIDEO · 4:32</span>
+                <span class="pill sched">SCHEDULED</span>
+              </div>
+              <h3>I Woke Up Trapped in IKEA After Closing... There Is No Aisle 5</h3>
+            </div>
+            <div class="ep-foot">
+              <span>Dec 30 · 11:30 PM</span>
+              <a href="https://youtu.be/WYA81Iof3Y8" target="_blank" rel="noopener noreferrer" aria-label="Watch: I Woke Up Trapped in IKEA After Closing... There Is No Aisle 5">Watch →</a>
+            </div>
+          </article>
+          <article class="ep" data-type="short">
+            <div>
+              <div class="ep-meta">
+                <span>SHORT · 0:19</span>
+                <span class="pill sched">SCHEDULED</span>
+              </div>
+              <h3>I Woke Up Trapped Inside IKEA at 2 AM... (Promo)</h3>
+            </div>
+            <div class="ep-foot">
+              <span>Dec 30 · 11:45 PM</span>
+              <a href="https://youtube.com/shorts/jr6JF60Dybw" target="_blank" rel="noopener noreferrer" aria-label="Watch: I Woke Up Trapped Inside IKEA at 2 AM... (Promo)">Watch →</a>
+            </div>
+          </article>
+          <article class="ep" data-type="full">
+            <div>
+              <div class="ep-meta">
+                <span>FULL VIDEO · 6:02</span>
+                <span class="pill sched">SCHEDULED</span>
+              </div>
+              <h3>Hotel Floor 13 — Our Hotel Only Has 12 Floors</h3>
+            </div>
+            <div class="ep-foot">
+              <span>Dec 31 · 10:30 PM</span>
+              <a href="https://www.youtube.com/@DeadText" target="_blank" rel="noopener noreferrer" aria-label="Watch: Hotel Floor 13 — Our Hotel Only Has 12 Floors">Watch →</a>
+            </div>
+          </article>
+          <article class="ep" data-type="short">
+            <div>
+              <div class="ep-meta">
+                <span>SHORT · 0:50</span>
+                <span class="pill sched">SCHEDULED</span>
+              </div>
+              <h3>My Uber Driver Passed My House and Locked the Doors...</h3>
+            </div>
+            <div class="ep-foot">
+              <span>Dec 31 · 11:00 PM</span>
+              <a href="https://youtube.com/shorts/oZZRUnWYq4k" target="_blank" rel="noopener noreferrer" aria-label="Watch: My Uber Driver Passed My House and Locked the Doors...">Watch →</a>
+            </div>
+          </article>
+      </div>
+    </section>
+
+    <section id="interact">
+      <div class="sec-head">
+        <div>
+          <h2>Intercept a Message</h2>
+          <p class="sec-sub">Not every text is meant to be answered. Open one anyway.</p>
+        </div>
+      </div>
+      <div class="interactive-grid">
+        <article class="interactive-card">
+          <div class="pillar-tag">UNKNOWN SENDER // 02:00 AM</div>
+          <h3>Random Horror Prompt</h3>
+          <p class="prompt" id="horror-prompt" aria-live="polite">Your phone receives a text from yourself: "Don't open the door. I'll be home in five minutes." You can hear your own voice outside.</p>
+          <button type="button" class="btn btn-primary js-only" id="prompt-btn">Generate Horror Story Idea</button>
+          <noscript>
+            <details>
+              <summary>Open more horror story ideas</summary>
+              <ul><li>At 2:13 AM, a group chat you deleted adds you back. The newest message is a photo of the back of your head.</li><li>The hotel front desk texts: "If our night porter knocks three times, don't answer." You just heard three knocks.</li><li>Your smart speaker says goodnight in your voice. Then it sends you a message with a timestamp from tomorrow.</li><li>A stranger texts you every night to describe your dream. Tonight, they ask whether you noticed them standing in it.</li><li>You send a friend your live location. They reply: "Why are there two of you, and why is one already inside my house?"</li><li>Your mom's old phone, buried with her ten years ago, starts typing. The message says: "Check the basement."</li><li>Every elevator button is lit except one. The maintenance worker texts: "There is no basement. Who are you talking to down there?"</li></ul>
+            </details>
+          </noscript>
+        </article>
+        <article class="interactive-card">
+          <div class="pillar-tag">FORWARD THE SIGNAL</div>
+          <h3>Share DeadText</h3>
+          <p class="share-text">Send the channel to the friend who insists they're never scared.</p>
+          <input class="channel-link" id="channel-link" type="text" value="https://www.youtube.com/@DeadText" aria-label="DeadText YouTube channel link" readonly />
+          <button type="button" class="btn btn-ghost js-only" id="copy-btn">Copy Channel Link</button>
+          <span class="status-text" id="copy-status" aria-live="polite"></span>
+          <noscript><span class="status-text">Select the channel link above and copy it.</span></noscript>
+        </article>
+      </div>
+    </section>
+
+    <section id="goals">
+      <div class="sec-head">
+        <div>
+          <h2>Channel Goals &amp; 2027 Roadmap</h2>
+          <p class="sec-sub">Built for consistency, retention, and community-driven horror.</p>
+        </div>
+      </div>
+      <div class="roadmap">
+        <div class="goal">
+          <div>
+            <h3>Launch Week Slate</h3>
+            <p>Establish @DeadText with custom branding, daily Shorts, and two flagship 5-minute horror episodes.</p>
+          </div>
+          <span class="goal-tag">DONE · 100%</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+        </div>
+        <div class="goal">
+          <div>
+            <h3>30-Day Consistency Streak</h3>
+            <p>Upload daily horror Shorts paired with 2 full-length stories per week linked through Related Video buttons.</p>
+          </div>
+          <span class="goal-tag">IN PROGRESS · 20%</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 20%"></div></div>
+        </div>
+        <div class="goal">
+          <div>
+            <h3>1,000 Subscribers &amp; YouTube Partner Program</h3>
+            <p>Hit the first monetization milestone by optimizing hooks, retention, and pinned viewer theories.</p>
+          </div>
+          <span class="goal-tag">MILESTONE 1</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 10%"></div></div>
+        </div>
+        <div class="goal">
+          <div>
+            <h3>100,000 Subscribers — Silver Play Button</h3>
+            <p>Grow DeadText into a go-to late-night horror storytelling brand with recurring mini-series and fan-submitted scenarios.</p>
+          </div>
+          <span class="goal-tag">2027 FLAGSHIP</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 5%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 DeadText · Original Horror Text Stories</span>
+      <span><a href="https://www.youtube.com/@DeadText" target="_blank" rel="noopener noreferrer">youtube.com/@DeadText</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const channel = "https://www.youtube.com/@DeadText";
+      document.querySelectorAll("[data-copy], #copy-btn").forEach((button) => {
+        let timer;
+        const original = button.textContent;
+        button.addEventListener("click", async () => {
+          let copied = false;
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(channel);
+              copied = true;
+            }
+          } catch (_) {}
+          if (!copied) {
+            const input = document.getElementById("channel-link");
+            input.focus({ preventScroll: true });
+            input.select();
+            input.setSelectionRange(0, channel.length);
+            try { copied = document.execCommand("copy"); } catch (_) {}
+            button.focus({ preventScroll: true });
+          }
+          clearTimeout(timer);
+          button.textContent = copied ? "Copied!" : "Copy link manually";
+          button.classList.toggle("copied", copied);
+          const status = document.getElementById("copy-status");
+          status.textContent = copied ? "Copied! Channel link is on your clipboard." : "Select the channel link above and copy it manually.";
+          if (!copied) {
+            const input = document.getElementById("channel-link");
+            document.getElementById("interact").scrollIntoView({ block: "start" });
+            input.focus({ preventScroll: true });
+            input.select();
+          }
+          timer = setTimeout(() => {
+            button.textContent = original;
+            button.classList.remove("copied");
+            status.textContent = "";
+          }, 2200);
+        });
+      });
+
+      const prompts = [
+  "Your phone receives a text from yourself: \"Don't open the door. I'll be home in five minutes.\" You can hear your own voice outside.",
+  "At 2:13 AM, a group chat you deleted adds you back. The newest message is a photo of the back of your head.",
+  "The hotel front desk texts: \"If our night porter knocks three times, don't answer.\" You just heard three knocks.",
+  "Your smart speaker says goodnight in your voice. Then it sends you a message with a timestamp from tomorrow.",
+  "A stranger texts you every night to describe your dream. Tonight, they ask whether you noticed them standing in it.",
+  "You send a friend your live location. They reply: \"Why are there two of you, and why is one already inside my house?\"",
+  "Your mom's old phone, buried with her ten years ago, starts typing. The message says: \"Check the basement.\"",
+  "Every elevator button is lit except one. The maintenance worker texts: \"There is no basement. Who are you talking to down there?\""
+];
+      let current = 0;
+      const output = document.getElementById("horror-prompt");
+      document.getElementById("prompt-btn").addEventListener("click", () => {
+        const next = Math.floor(Math.random() * (prompts.length - 1));
+        current = next >= current ? next + 1 : next;
+        output.textContent = prompts[current];
+        output.classList.remove("flash");
+        void output.offsetWidth;
+        output.classList.add("flash");
+      });
+      document.getElementById("channel-link").addEventListener("click", (event) => event.target.select());
+    })();
+  </script>
+</body>
+</html>
